@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { IYapCategory, IYap } from "@/lib/types";
 import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const articles = [
   {
@@ -55,6 +56,8 @@ export default function Home() {
   const [categoriesLoader, setCategoriesLoader] = useState<boolean>(false);
   const [yaps, setYaps] = useState<IYap[]>([]);
   const [yapsLoader, setYapsLoader] = useState<boolean>(false);
+  const [hottestYap, setHottestYap] = useState<IYap | null>(null);
+  const [hottestYapLoader, setHottestYapLoader] = useState<boolean>(false);
 
   // Fetching categories
   const fetchCategories = async () => {
@@ -107,10 +110,36 @@ export default function Home() {
     }
   };
 
+  // Fetching hottest yap
+  const fetchHottestYap = async () => {
+    setHottestYapLoader(true);
+
+    try {
+      const response = await fetch(`${backendUrl}/blogs/hottest`)
+
+      if (!response.ok) {
+        throw new Error("Error fetching the hottest yap");
+      }
+
+      const result = await response.json();
+      setHottestYap(result);
+    } catch (error) {
+      console.error(error);
+
+      toast.error("Oops", {
+        description: "[Hottest Yap/Fetch]: Internal Server Error",
+        closeButton: true,
+      });
+    } finally {
+      setHottestYapLoader(false);
+    }
+  };
+
   useEffect(() => {
     Promise.allSettled([
       fetchCategories(),
-      fetchYaps()
+      fetchYaps(),
+      fetchHottestYap()
     ])
   }, []);
 
@@ -245,63 +274,62 @@ export default function Home() {
           </span>
         </div>
 
-        <Link
-          href="/yaps"
-          className="group grid overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40 lg:grid-cols-2"
-        >
-          <div className="relative flex min-h-65 items-center justify-center overflow-hidden bg-linear-to-br from-primary/20 via-indigo-500/10 to-cyan-500/20 p-8">
-            <div className="absolute h-64 w-64 rounded-full border border-primary/20" />
-            <div className="absolute h-48 w-48 rounded-full border border-cyan-400/20" />
-            <div className="relative text-center">
-              <span className="font-mono text-xs tracking-[0.3em] text-primary">
-                THE ART OF
-              </span>
-              <p className="mt-3 text-5xl font-semibold tracking-tighter sm:text-6xl">
-                Curiosity<span className="text-primary">.</span>
-              </p>
-              <p className="mt-3 font-mono text-[10px] tracking-widest text-muted-foreground">
-                QUESTION EVERYTHING
+        {hottestYapLoader ? (
+          <Skeleton className="h-80 w-full" />
+        ) : hottestYap ? (
+          <Link
+            href={`/yaps/${hottestYap.slug}`}
+            className="group grid overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40 lg:grid-cols-2"
+          >
+            <div className="flex min-h-65 items-center justify-center bg-linear-to-br from-primary/20 via-indigo-500/10 to-cyan-500/20 p-8">
+              <p className="text-5xl font-semibold tracking-tighter">
+                {hottestYap.category?.name ?? "Featured"}
+                <span className="text-primary">.</span>
               </p>
             </div>
-          </div>
 
-          <div className="flex flex-col justify-between gap-8 p-7 sm:p-9">
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-[10px] tracking-wider text-primary">
-                  IDEAS & PHILOSOPHY
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  7 MIN READ
-                </span>
+            <div className="flex flex-col justify-between gap-8 p-7 sm:p-9">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-[10px] text-primary">
+                    {hottestYap.category.name}
+                  </span>
+
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {hottestYap.readingTime} MIN READ
+                  </span>
+                </div>
+
+                <h3 className="text-2xl font-semibold leading-tight tracking-tight group-hover:text-primary sm:text-3xl">
+                  {hottestYap.title}
+                </h3>
+
+                <p className="text-sm leading-7 text-muted-foreground">
+                  {hottestYap.excerpt}
+                </p>
               </div>
 
-              <h3 className="text-2xl font-semibold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-3xl">
-                The beauty of being endlessly curious
-              </h3>
+              <div className="flex items-center justify-between border-t border-border pt-5">
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  {new Date(hottestYap.createdAt).toLocaleDateString("en-GB")}
+                </span>
 
-              <p className="text-sm leading-7 text-muted-foreground">
-                Why curiosity might be one of the most underrated qualities we
-                can nurture, and how asking questions can change the way we
-                experience the world.
-              </p>
+                <span className="flex items-center gap-2 text-sm font-medium text-primary">
+                  Read article
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
             </div>
-
-            <div className="flex items-center justify-between border-t border-border pt-5">
-              <span className="font-mono text-[10px] tracking-wider text-muted-foreground">
-                NOV 10, 2026
-              </span>
-              <span className="flex items-center gap-2 text-sm font-medium text-primary">
-                Read article
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-              </span>
-            </div>
-          </div>
-        </Link>
-      </section>
+          </Link>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No featured article available.
+          </p>
+        )}
+      </section >
 
       {/* LATEST WRITING */}
-      <section className="space-y-7">
+      < section className="space-y-7" >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
             <p className="font-mono text-[10px] tracking-widest text-cyan-400">
@@ -373,10 +401,10 @@ export default function Home() {
             </p>
           )}
         </div>
-      </section>
+      </section >
 
       {/* TOPICS */}
-      <section className="flex flex-col gap-6 rounded-2xl border border-border bg-muted/30 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+      < section className="flex flex-col gap-6 rounded-2xl border border-border bg-muted/30 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9" >
         <div className="space-y-2">
           <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-emerald-400">
             <Hash className="h-3.5 w-3.5" />
@@ -410,10 +438,10 @@ export default function Home() {
             </p>
           )}
         </div>
-      </section>
+      </section >
 
       {/* CLOSING CTA */}
-      <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-primary/10 via-background to-cyan-500/10 px-7 py-12 text-center sm:px-12 sm:py-16">
+      < section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-primary/10 via-background to-cyan-500/10 px-7 py-12 text-center sm:px-12 sm:py-16" >
         <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative mx-auto max-w-2xl space-y-5">
           <p className="font-mono text-[10px] tracking-[0.25em] text-primary">
@@ -433,7 +461,7 @@ export default function Home() {
             Start reading <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-      </section>
-    </main>
+      </section >
+    </main >
   );
 }
