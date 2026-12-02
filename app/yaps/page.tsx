@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 
 import type { IYap, IYapCategory } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
@@ -347,11 +348,10 @@ export default function YapsPage() {
                 onClick={() => setViewMode("list")}
                 aria-label="List view"
                 aria-pressed={viewMode === "list"}
-                className={`rounded-md p-2 transition-colors ${
-                  viewMode === "list"
+                className={`rounded-md p-2 transition-colors ${viewMode === "list"
                     ? "bg-background text-primary shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                }`}
+                  }`}
               >
                 <List size={16} />
               </button>
@@ -360,11 +360,10 @@ export default function YapsPage() {
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid view"
                 aria-pressed={viewMode === "grid"}
-                className={`rounded-md p-2 transition-colors ${
-                  viewMode === "grid"
+                className={`rounded-md p-2 transition-colors ${viewMode === "grid"
                     ? "bg-background text-primary shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                }`}
+                  }`}
               >
                 <Grid2X2 size={16} />
               </button>
@@ -395,19 +394,17 @@ export default function YapsPage() {
             <button
               key={category.slug}
               onClick={() => setActiveCategory(category.slug)}
-              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                activeCategory === category.slug
+              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${activeCategory === category.slug
                   ? "border-primary bg-primary text-white dark:text-black"
                   : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground"
-              }`}
+                }`}
             >
               {category.name}
               <span
-                className={`font-mono text-[10px] ${
-                  activeCategory === category.slug
+                className={`font-mono text-[10px] ${activeCategory === category.slug
                     ? "text-white/70 dark:text-black"
                     : "text-muted-foreground"
-                }`}
+                  }`}
               >
                 {category.count}
               </span>
@@ -465,11 +462,10 @@ export default function YapsPage() {
               {filteredYaps.map((yap, index) => (
                 <article
                   key={yap._id}
-                  className={`group ${
-                    viewMode === "list"
+                  className={`group ${viewMode === "list"
                       ? "py-6 first:pt-0"
                       : "rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
-                  }`}
+                    }`}
                 >
                   {viewMode === "grid" && (
                     <Link
@@ -608,38 +604,42 @@ export default function YapsPage() {
             </div>
 
             <div className="space-y-1">
-              {categoryCounts
-                .filter((category) => category.slug !== "all")
-                .map((category, index) => (
-                  <button
-                    key={category.slug}
-                    onClick={() => setActiveCategory(category.slug)}
-                    className={`flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-muted/60 ${
-                      activeCategory === category.slug
-                        ? "bg-muted/60"
-                        : ""
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          [
-                            "bg-primary",
-                            "bg-cyan-500",
-                            "bg-emerald-500",
-                            "bg-amber-500",
-                            "bg-violet-500",
-                          ][index % 5]
+              {isLoading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                  <Skeleton key={index} className="h-7 mb-3" />
+                ))  
+              ) : (
+                categoryCounts
+                  .filter((category) => category.slug !== "all")
+                  .map((category, index) => (
+                    <button
+                      key={category.slug}
+                      onClick={() => setActiveCategory(category.slug)}
+                      className={`flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-muted/60 ${activeCategory === category.slug
+                          ? "bg-muted/60"
+                          : ""
                         }`}
-                      />
-                      {category.name}
-                    </span>
+                    >
+                      <span className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${[
+                              "bg-primary",
+                              "bg-cyan-500",
+                              "bg-emerald-500",
+                              "bg-amber-500",
+                              "bg-violet-500",
+                            ][index % 5]
+                            }`}
+                        />
+                        {category.name}
+                      </span>
 
-                    <span className="font-mono text-[10px] text-muted-foreground">
-                      {category.count.toString().padStart(2, "0")}
-                    </span>
-                  </button>
-                ))}
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {category.count.toString().padStart(2, "0")}
+                      </span>
+                    </button>
+                  ))
+              )}
             </div>
           </div>
 
