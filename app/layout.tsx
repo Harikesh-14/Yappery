@@ -22,8 +22,33 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Yappery - Yap about anything",
-  description: "Personal open-sourced blog web-app",
+  title: {
+    default: "Yappery | A Blog About Everything",
+    template: "%s | Yappery",
+  },
+  description:
+    "Welcome to Yappery — a personal blogging platform to explore ideas, share thoughts, and read articles on technology, programming, creativity, life, and everything in between.",
+  keywords: [
+    "Yappery",
+    "personal blog",
+    "technology blog",
+    "programming blog",
+    "developer blog",
+    "articles",
+    "thoughts and ideas",
+    "open-source blogging platform",
+  ],
+  openGraph: {
+    title: "Yappery | A Blog About Everything",
+    description:
+      "Explore ideas, share thoughts, and discover articles on technology, programming, creativity, life, and more.",
+    siteName: "Yappery",
+    type: "website",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
